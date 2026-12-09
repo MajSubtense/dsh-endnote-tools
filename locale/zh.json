@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "EndNote 文献库",
+    "description": "让 Agent 读取并受控写入用户的 EndNote 文献库：检索与查看记录、列出或解析分组、导入文献及 PDF、为记录追加 PDF 附件、把 Word 里的数字引用转换为 EndNote 临时引用，并检查 .enl 与 sdb.eni 是否一致。EndNote 打开时只读可用；写入会先备份，且 EndNote 运行期间默认拒绝写入。"
+  }
+}

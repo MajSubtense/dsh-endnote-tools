@@ -1,0 +1,6 @@
+# dsh-endnote-tools: EndNote library tools for DSH agents.
+# Loaded by the DSH Loader (cordis-plugin-loader) when this bundle is installed.
+- insert:
+    - id: endnote-tools
+      name: 'dsh-endnote-tools'
+      config: {}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "EndNote Library",
+    "description": "Gives agents read and controlled write access to the user's EndNote library: search and read references, list or resolve groups, import references with PDFs, attach PDFs, convert numeric citations in Word documents into EndNote temporary citations, and check the .enl/sdb.eni copies for consistency. Reads work while EndNote is open; writes are refused while it runs and always back up first."
+  }
+}

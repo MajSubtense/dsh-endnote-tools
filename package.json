@@ -1,0 +1,36 @@
+{
+  "name": "dsh-endnote-tools",
+  "version": "1.2.1",
+  "description": "DSH host-only plugin: let agents search, read and safely maintain an EndNote 2025 library (search, groups, import, PDF attachments, Word citation conversion, enl/sdb consistency).",
+  "author": "MajSubtense",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MajSubtense/dsh-endnote-tools.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "bridge.py",
+    "cordis.patch.yml",
+    "endnote",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "SKILL.md"
+  ],
+  "engines": {
+    "dsh": "^0.2.3-alpha.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

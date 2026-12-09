@@ -1,0 +1,25 @@
+# Local library path: never commit (private machine path)
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local backups and scratch artifacts
+*.bak*
+*.bak.*
+.acl-recovery/
+
+# Node / bundle offline copies
+node_modules/
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
