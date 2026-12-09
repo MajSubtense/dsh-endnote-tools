@@ -10,9 +10,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SKILL_ROOT = os.path.dirname(HERE)
-if SKILL_ROOT not in sys.path:
-    sys.path.insert(0, SKILL_ROOT)
+REPO_ROOT = os.path.dirname(HERE)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 from endnote import config as _config  # noqa: E402
 from endnote import db as _db  # noqa: E402

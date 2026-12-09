@@ -19,7 +19,7 @@
 
 `engines.dsh` 建议值：**`"^0.2.3-alpha.3"`**（下界=本机实测版本，上界 `<0.3.0`；升级 DSH 后重新冒烟再抬高下界）。
 
-> **更新说明（2026-12-09）**：本文写于插件化设计阶段，文中部分路径仍是当时的 `plugin/...` 子目录方案。实际实现已**扁平化为仓库根**（`package.json` / `index.js` / `bridge.py` / `cordis.patch.yml` / `endnote/` 都在根目录），安装与使用以仓库根 `README.md` 为准；下文保留作为设计记录与实测踩坑。
+> **更新说明（2026-12-09）**：本文写于插件化设计阶段，文中部分路径仍是当时的 `plugin/...` 子目录方案。实际实现已**扁平化为仓库根**（`package.json` / `index.js` / `bridge.py` / `cordis.patch.yml` / `endnote/` 都在根目录），安装与使用以仓库根 `README.md` 为准；下文保留作为设计记录与实测踩坑。后续（1.3.0）又把 `SKILL.md` 移入 `docs/USAGE.md`（不随插件打包）、`scripts/` 改为 `cli/`、`references/` 并入 `docs/`。
 
 ---
 
@@ -32,8 +32,8 @@
 ├─ SKILL.md                 # frontmatter: name/description/version 1.1.0/kind: tool
 ├─ config.json              # {"lib": "<library>.enl"}
 ├─ config.example.json
-├─ references/endnote-format.md
-└─ scripts/
+├─ docs/endnote-format.md
+└─ cli/
    ├─ _config.py                    # 定位 config.json、派生 sdb/PDF 路径、collation、分组 BLOB 编解码
    ├─ endnote_search.py             # 只读：list / search / detail（唯一已经输出 JSON 的脚本）
    ├─ enl_inspect.py                # 只读：库结构诊断（人类可读文本）
@@ -72,7 +72,7 @@
 ├─ SKILL.md                      # 保留（skill 的单一事实源，插件启动时读取并注册）
 ├─ config.json                   # 保留（未装插件、直接跑脚本时仍可用）
 ├─ references/                   # 保留（skill 的 references，注册时用 resourceBase 指向这里）
-├─ scripts/                      # 保留（现行脚本本体）
+├─ cli/                      # 保留（现行脚本本体）
 └─ plugin\                       # ← 新增：插件包根目录（DSH 安装目标）
    ├─ package.json               # manifest（§3）
    ├─ cordis.patch.yml           # bundle patch（§4）
@@ -579,7 +579,7 @@ Skill 目录分层优先级：**project 条目 > runtime 条目 > user 条目**�
 
 ### 8.3 技能 + 工具同时存在时，agent 怎么用（写进 SKILL.md 的新章节）
 
-建议在 SKILL.md 加一节（**发布副本**必须有，否则 agent 会继续绕过工具直接跑 `python scripts/...`）：
+建议在 SKILL.md 加一节（**发布副本**必须有，否则 agent 会继续绕过工具直接跑 `python cli/...`）：
 
 ```markdown
 ## 在 DSH 插件环境下
@@ -589,7 +589,7 @@ Skill 目录分层优先级：**project 条目 > runtime 条目 > user 条目**�
 1. 先调工具，不跑脚本：检索 `endnote_search` → `endnote_detail`；导入 `endnote_import`（先 dry-run）；
    挂 PDF `endnote_attach`（先 dry-run）；分组 `endnote_groups`；引用转换 `endnote_citations`（先 dry-run）；
    修复双库漂移 `endnote_doctor` → 报告差异 → 用户确认后 `endnote_sync(confirm=true)`。
-2. 工具不可用（插件未启用/报错）时，才按本文档的 `python scripts/...` 命令行方式手工执行，并把报错原文贴给用户。
+2. 工具不可用（插件未启用/报错）时，才按本文档的 `python cli/...` 命令行方式手工执行，并把报错原文贴给用户。
 3. 工具返回 `dry_run: true` 的计划时，先把变更摘要给用户看，确认后再以 `dryRun: false` 重调。
 4. 工具与脚本文档冲突时，**以工具返回为准**（工具是同一份 Python 的固定入口）。
 ```
@@ -668,7 +668,7 @@ v1 只做 Host 工具，用户看不到面板——这是刻意的：UI 会引�
 |---|---|---|
 | Python 解释器发现 | PATH 无 `py`；`python` 指向 miniconda，用户切换 base/Conda 后可能解析到别的版本；解释器被卸载则 `spawn ENOENT` | `config.pythonPath` 显式写 `python.exe`；`doctor` 返回 `sys.executable` + `sys.version`；spawn 失败给中文指引（已在 §5.2 包装） |
 | Python 依赖 | 目前**零第三方依赖**（全部标准库），但未来若引入需要装包 | 发布前在干净 venv 里跑 `python -c "import …"` 冒烟；若引入依赖，改为「插件安装脚本 + 版本锁定」或内置 wheel，并在 DETAIL 写明 |
-| EndNote 版本/schema 变更 | EndNote 升级可能改表结构、触发器或私有函数，脚本报 `no such table/function` | `doctor` 校验关键表与触发器存在；失败时**不要自动修**，报「EndNote 版本可能不兼容」；保留 `references/endnote-format.md` 作为对照 |
+| EndNote 版本/schema 变更 | EndNote 升级可能改表结构、触发器或私有函数，脚本报 `no such table/function` | `doctor` 校验关键表与触发器存在；失败时**不要自动修**，报「EndNote 版本可能不兼容」；保留 `docs/endnote-format.md` 作为对照 |
 | Windows 路径 | 中文/空格路径、反斜杠、YAML 转义 | 代码侧 `path.join` + `fileURLToPath`；YAML 用正斜杠；参数不拼 shell；实测目录名 `D:\data\EndNote`、用户名可能含中文 |
 | 编码 | 中文标题/作者在 GBK locale 下乱码或 `UnicodeDecodeError` | `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、JS `setEncoding('utf8')`、`json.dumps(..., ensure_ascii=False)` |
 | EndNote 正在运行 | 只读检索可并存（`mode=ro` 打开 `sdb.eni`）；写入改 `.enl` 后 EndNote 可能仍读旧缓存，且用户界面改动只写 sdb 不回写 enl | 工具不启动/不关闭 EndNote；写后提示用户「关闭并重开库」；`doctor` 比双库计数，漂移先报告 |

@@ -8,7 +8,7 @@
 4. 用户级 ~/.dsh-endnote.json（安装后插件用这个；仓库不含路径）
 5. 当前工作目录的 config.json
 
-这样 skill 可以整体搬到别的机器，只改 config.json 或设环境变量；
+这样仓库可以整体搬到别的机器，只改 config.json 或设环境变量；
 插件化之后 Host 侧也可以用 --lib 或环境变量注入。
 """
 
@@ -16,8 +16,8 @@ import json
 import os
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = SKILL_ROOT / "config.json"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CONFIG = REPO_ROOT / "config.json"
 USER_CONFIG = Path.home() / ".dsh-endnote.json"
 ENV_VAR = "ENDNOTE_LIB"
 

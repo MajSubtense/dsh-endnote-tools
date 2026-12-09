@@ -10,9 +10,10 @@ The bridge is the only Node <-> Python seam: it keeps the plugin dependency-free
 and lets the Python package stay importable on its own (CLI / tests / scripts).
 
 Environment:
-  ENDNOTE_SKILL_DIR   directory containing the `endnote` package
-                      (optional; searched in this order: ENDNOTE_SKILL_DIR,
+  ENDNOTE_HOME        directory containing the `endnote` package
+                      (optional; searched in this order: ENDNOTE_HOME,
                       this plugin directory, its parent)
+                      ENDNOTE_SKILL_DIR is still accepted as a legacy alias.
   ENDNOTE_DEBUG=1     include a traceback in error envelopes
 """
 
@@ -27,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def _package_root():
     """First candidate directory that actually contains an `endnote` package."""
     candidates = []
-    env = os.environ.get("ENDNOTE_SKILL_DIR")
+    env = os.environ.get("ENDNOTE_HOME") or os.environ.get("ENDNOTE_SKILL_DIR")
     if env:
         candidates.append(env)
     candidates.extend([HERE, os.path.dirname(HERE)])
@@ -37,9 +38,9 @@ def _package_root():
     return os.path.dirname(HERE)
 
 
-SKILL_DIR = _package_root()
-if SKILL_DIR not in sys.path:
-    sys.path.insert(0, SKILL_DIR)
+PACKAGE_ROOT = _package_root()
+if PACKAGE_ROOT not in sys.path:
+    sys.path.insert(0, PACKAGE_ROOT)
 
 from endnote import attach, citations, config, db, doctor, groups, importer, refs, sync, utils  # noqa: E402
 
@@ -182,7 +183,8 @@ COMMANDS = {
 def main():
     utils.ensure_utf8_stdout()
     try:
-        request = json.loads(sys.stdin.read() or "{}")
+        raw = sys.stdin.buffer.read().decode("utf-8-sig")
+        request = json.loads(raw or "{}")
     except ValueError as exc:
         print(json.dumps({"ok": False, "error": "invalid request JSON: %s" % exc,
                           "type": "BridgeError"}, ensure_ascii=False))

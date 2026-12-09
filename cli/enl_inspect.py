@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """EndNote .enl 库结构诊断（只读）。
 
-库位置默认从 skill 根目录 config.json 读取，--lib 可覆盖。
+库位置默认从仓库根目录 config.json 读取，--lib 可覆盖。
 
 用法：
   python enl_inspect.py                          # 全库概览

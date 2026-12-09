@@ -20,7 +20,7 @@ X.Data/
 
 ```python
 import _config
-lib = _config.load_lib()            # 从 skill 根目录 config.json 读主库路径
+lib = _config.load_lib()            # 从仓库根目录 config.json 读主库路径
 con = _config.connect(lib)           # 只读连接（mode=ro），已注册 collation
 ```
 

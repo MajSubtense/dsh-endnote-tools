@@ -47,6 +47,15 @@
 
 5. 升级：**必须先 `remove_bundle` 再 `install_bundle`**（Plugin Manager 安装的是打包快照，`set_plugin enabled:true` 不会重新打包），并同时提升 `package.json` 的 `version`。
 
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `ENDNOTE_LIB` | 用户级 `~/.dsh-endnote.json` | EndNote 主库 `.enl` 绝对路径 |
+| `ENDNOTE_PYTHON` | 自动查找 `python` / `python3` | 运行 `bridge.py` 的 Python 解释器 |
+| `ENDNOTE_HOME` | 插件包目录（自带 `endnote/`） | 含 `endnote` 包的目录；开发时可指向仓库根。旧名 `ENDNOTE_SKILL_DIR` 仍兼容 |
+| `ENDNOTE_DEBUG` | 未设置 | 设为 `1` 时错误信封附带 traceback |
+
 ## 首次使用
 
 先在会话里调用 `endnote_status`，确认库路径、双库计数、EndNote 进程或写入锁状态，再进行检索或写入。
@@ -75,23 +84,32 @@ dsh-endnote-tools/
 ├─ icon.svg                # 插件图标
 ├─ locale/                 # 插件管理器展示文案（en / zh）
 ├─ endnote/                # 纯 Python 包（零三方依赖）
+├─ cli/                    # 薄 CLI（旧命令兼容，全部支持 --json）
 ├─ config.example.json     # 库路径配置模板
-├─ SKILL.md                # Agent 使用说明（技能文档，随包分发）
-├─ references/             # 表结构 / 触发器 / 写入经验
-├─ scripts/                # 薄 CLI（旧命令兼容，全部支持 --json）
 ├─ tests/                  # 离线 unittest（合成库，不碰真实库）
-└─ docs/                   # 插件设计记录
+├─ docs/                   # 文档（见下）
+├─ LICENSE                 # MIT
+└─ CHANGELOG.md            # 版本记录
 ```
+
+## 文档
+
+- [docs/USAGE.md](docs/USAGE.md)：工具与 CLI 使用说明、检索/导入/附件/引用转换流程
+- [docs/architecture.md](docs/architecture.md)：组件划分、数据流、库模型、事务与安全模型
+- [docs/endnote-format.md](docs/endnote-format.md)：`.enl` / `sdb.eni` 表结构、BLOB、触发器与写入经验
+- [docs/design-history.md](docs/design-history.md)：插件化设计过程与实测踩坑（历史记录）
 
 ## 开发与测试
 
 ```bash
 python -m unittest discover -s tests   # 离线；合成 .enl + sdb.eni，含触发器
-python -m compileall endnote scripts
+python -m compileall endnote cli
 node --check index.js
 ```
 
 测试与 CLI 都不需要启动 EndNote；任何测试都不要指向真实库。改 Python 包后，插件按 `package.json` 的 `files` 打包，重新安装即可生效。
+
+本仓库有两个独立版本号：DSH 插件版本（`package.json`，当前 1.3.1）与内部 Python 包版本（`endnote/__init__.py`，当前 2.0.0），插件打包时一并将 Python 包带走。
 
 ## 已知限制
 

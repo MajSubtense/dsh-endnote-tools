@@ -22,7 +22,8 @@ export const inject = ['tools']
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const BRIDGE = join(HERE, 'bridge.py')
-const SKILL_DIR = process.env.ENDNOTE_SKILL_DIR || HERE
+const PACKAGE_ROOT =
+  process.env.ENDNOTE_HOME || process.env.ENDNOTE_SKILL_DIR || HERE
 
 /** Python interpreters tried in order; the first existing one wins. */
 function pythonExecutable() {
@@ -59,7 +60,9 @@ function callBridge(command, args, options = {}) {
         PYTHONUTF8: '1',
         PYTHONIOENCODING: 'utf-8',
         PYTHONDONTWRITEBYTECODE: '1',
-        ...(process.env.ENDNOTE_SKILL_DIR ? {} : { ENDNOTE_SKILL_DIR: SKILL_DIR }),
+        ...(process.env.ENDNOTE_HOME || process.env.ENDNOTE_SKILL_DIR
+          ? {}
+          : { ENDNOTE_HOME: PACKAGE_ROOT }),
       },
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],

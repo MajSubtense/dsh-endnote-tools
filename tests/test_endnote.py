@@ -17,8 +17,8 @@ import unittest
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SKILL_ROOT = os.path.dirname(HERE)
-sys.path.insert(0, SKILL_ROOT)
+REPO_ROOT = os.path.dirname(HERE)
+sys.path.insert(0, REPO_ROOT)
 
 from endnote import attach, citations, config, db, doctor, groups, importer, refs, sync, tx  # noqa: E402
 
