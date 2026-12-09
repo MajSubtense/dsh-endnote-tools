@@ -1,6 +1,6 @@
 {
   "name": "dsh-endnote-tools",
-  "version": "1.3.1",
+  "version": "1.4.2",
   "description": "DSH host-only plugin: let agents search, read and safely maintain an EndNote 2025 library (search, groups, import, PDF attachments, Word citation conversion, enl/sdb consistency).",
   "author": "MajSubtense",
   "license": "MIT",
@@ -12,6 +12,7 @@
   "main": "index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
@@ -19,6 +20,7 @@
   },
   "files": [
     "index.js",
+    "client.js",
     "bridge.py",
     "cordis.patch.yml",
     "endnote",
@@ -35,6 +37,10 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
     }
   },
   "keywords": [

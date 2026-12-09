@@ -1,5 +1,6 @@
 /**
- * EndNote tools for DSH agents (Host-only plugin, no client surface).
+ * EndNote tools for DSH agents (Host plugin; a small client page configures
+ * the EndNote library path on the plugin row of the DSH plugin manager).
  *
  * Registers model-facing tools that operate on the user's EndNote library
  * (`*.enl` + `sdb.eni`). Every tool spawns `bridge.py` with the local Python
@@ -13,12 +14,31 @@
  */
 
 import { spawn } from 'node:child_process'
+import Schema from '@deepseek-ai/schemastery'
 import { existsSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'endnote-tools'
 export const inject = ['tools']
+
+/**
+ * Plugin configuration rendered on the plugin row (client.js) and validated
+ * here by the DSH configuration editor.
+ */
+export const Config = Schema.object({
+  lib: Schema.string()
+    .default('')
+    .description(
+      'EndNote 主库（.enl）的绝对路径。留空则自动查找：ENDNOTE_LIB 环境变量 → '
+      + '仓库 config.json → ~/.dsh-endnote.json → 当前目录 config.json。',
+    ),
+})
+
+/** Library path from the plugin config; empty means "resolve automatically". */
+let LIB = ''
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const BRIDGE = join(HERE, 'bridge.py')
@@ -60,6 +80,7 @@ function callBridge(command, args, options = {}) {
         PYTHONUTF8: '1',
         PYTHONIOENCODING: 'utf-8',
         PYTHONDONTWRITEBYTECODE: '1',
+        ...(LIB ? { ENDNOTE_LIB: LIB } : {}),
         ...(process.env.ENDNOTE_HOME || process.env.ENDNOTE_SKILL_DIR
           ? {}
           : { ENDNOTE_HOME: PACKAGE_ROOT }),
@@ -291,8 +312,106 @@ const TOOLS = [
   }),
 ]
 
-export function apply(ctx) {
+/** Web route the settings page uses when no Host-owned config form is available. */
+const CONFIG_ROUTE = '/dsh-endnote-tools/config'
+const USER_CONFIG_FILE = join(homedir(), '.dsh-endnote.json')
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  })
+  res.end(JSON.stringify(payload))
+}
+
+async function readJsonBody(req) {
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  const text = Buffer.concat(chunks).toString('utf8').trim()
+  return text ? JSON.parse(text) : {}
+}
+
+async function userConfigLib() {
+  try {
+    const parsed = JSON.parse(await readFile(USER_CONFIG_FILE, 'utf8'))
+    return typeof parsed?.lib === 'string' ? parsed.lib : ''
+  } catch {
+    return ''
+  }
+}
+
+async function saveUserConfig(lib) {
+  let current = {}
+  try {
+    current = JSON.parse(await readFile(USER_CONFIG_FILE, 'utf8')) || {}
+  } catch {
+    current = {}
+  }
+  await writeFile(
+    USER_CONFIG_FILE,
+    `${JSON.stringify({ ...current, lib }, null, 2)}\n`,
+    'utf8',
+  )
+}
+
+async function handleConfigRequest(ctx, req, res) {
+  try {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const effective = LIB || (await userConfigLib())
+      sendJson(res, 200, {
+        ok: true,
+        data: {
+          lib: LIB,
+          effective,
+          exists: effective ? existsSync(effective) : false,
+        },
+      })
+      return
+    }
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { ok: false, error: 'method not allowed' })
+      return
+    }
+
+    const body = await readJsonBody(req)
+    const lib = typeof body?.lib === 'string' ? body.lib.trim() : ''
+    if (lib && !existsSync(lib)) {
+      sendJson(res, 400, { ok: false, error: `file not found: ${lib}` })
+      return
+    }
+
+    // Preferred path: the profile row config, persisted through the Loader.
+    const editor = ctx.get('configEditor')
+    const entry = ctx.fiber?.entry
+    if (editor && entry && typeof editor.edit === 'function') {
+      await editor.edit(entry, current => ({ ...current, lib }))
+      LIB = lib
+      sendJson(res, 200, { ok: true, data: { lib, source: 'config' } })
+      return
+    }
+
+    // Fallback: the same user-level file the bridge resolves after the env var.
+    await saveUserConfig(lib)
+    sendJson(res, 200, { ok: true, data: { lib, source: 'file' } })
+  } catch (error) {
+    sendJson(res, 400, { ok: false, error: (error && error.message) || String(error) })
+  }
+}
+
+function registerConfigRoute(ctx) {
+  const webServer = ctx.get('webServer')
+  if (!webServer || typeof webServer.register !== 'function') return
+  ctx.effect(() => webServer.register({
+    kind: 'exact',
+    path: CONFIG_ROUTE,
+    handler: (req, res) => handleConfigRequest(ctx, req, res),
+  }))
+}
+
+export function apply(ctx, config) {
+  LIB = typeof config?.lib === 'string' ? config.lib : ''
   for (const tool of TOOLS) {
     ctx.effect(() => ctx.tools.register(tool))
   }
+  registerConfigRoute(ctx)
 }

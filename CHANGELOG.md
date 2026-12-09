@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 — 2026-12-09
+
+- DSH 设置/插件页里可配置 EndNote 主库路径：Host 声明 `Config`（`lib` 字段），客户端注册 `plugins.row.config`（插件行「配置」页）与 `settings.section`（设置页 EndNote 分区）。
+- 保存优先走 Host 表单 `form.mutate`（`configEditor.edit` 持久化到 profile 行）；表单不可用时回退到插件自有路由 `GET/POST /dsh-endnote-tools/config`（校验 `.enl` 存在，写入 `~/.dsh-endnote.json`）。
+- `apply(ctx, config)` 把 `config.lib` 注入桥接进程环境变量 `ENDNOTE_LIB`，设置后即时生效。
+
 ## 1.3.1 — 2026-12-09
 
 - 去掉 skill 时代遗留命名：环境变量 `ENDNOTE_SKILL_DIR` → `ENDNOTE_HOME`（旧名保留兼容），内部常量 `SKILL_ROOT`/`SKILL_DIR` → `REPO_ROOT`/`PACKAGE_ROOT`。
