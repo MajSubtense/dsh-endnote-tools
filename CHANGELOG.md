@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3 — 2026-12-09
+
+- 修复配置页显示 `title/intro/unavailable` 等原始 key：客户端 half 不再依赖 locale 命名空间，按浏览器语言直接选字典。
+- 修复 `unavailable`：Host 启动时 `webServer` 可能尚未就绪，改为轮询等待服务可注册后再挂载 `/dsh-endnote-tools/config` 路由。
+- 客户端读取配置加了重试，路由就绪前的打开也能在稍后自动显示表单与当前生效路径。
+
 ## 1.4.2 — 2026-12-09
 
 - DSH 设置/插件页里可配置 EndNote 主库路径：Host 声明 `Config`（`lib` 字段），客户端注册 `plugins.row.config`（插件行「配置」页）与 `settings.section`（设置页 EndNote 分区）。

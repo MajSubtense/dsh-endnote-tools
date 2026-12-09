@@ -399,13 +399,36 @@ async function handleConfigRequest(ctx, req, res) {
 }
 
 function registerConfigRoute(ctx) {
-  const webServer = ctx.get('webServer')
-  if (!webServer || typeof webServer.register !== 'function') return
-  ctx.effect(() => webServer.register({
-    kind: 'exact',
-    path: CONFIG_ROUTE,
-    handler: (req, res) => handleConfigRequest(ctx, req, res),
-  }))
+  // The browser carrier may still be activating when this plugin starts, so
+  // retry until the service is available instead of silently skipping the route.
+  ctx.effect(() => {
+    let disposeRoute
+    let timer
+    const attempt = () => {
+      if (disposeRoute) return
+      const webServer = ctx.get('webServer')
+      if (!webServer || typeof webServer.register !== 'function') return
+      try {
+        disposeRoute = webServer.register({
+          kind: 'exact',
+          path: CONFIG_ROUTE,
+          handler: (req, res) => handleConfigRequest(ctx, req, res),
+        })
+        if (timer) {
+          clearInterval(timer)
+          timer = undefined
+        }
+      } catch {
+        // A duplicate or a not-yet-settled composition: retry on the next tick.
+      }
+    }
+    attempt()
+    if (!disposeRoute) timer = setInterval(attempt, 250)
+    return () => {
+      if (timer) clearInterval(timer)
+      if (disposeRoute) disposeRoute()
+    }
+  })
 }
 
 export function apply(ctx, config) {
